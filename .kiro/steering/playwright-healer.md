@@ -59,7 +59,18 @@ playwright_select → select[name="Field"] with value
 
 Save verified locators: `src/playwright/object-repository/pages/{page}.repo.json`
 
-### Step 5: Build Page Object
+### Step 5: Close the MCP Browser
+
+**Always close the MCP browser immediately after locator discovery is complete.**
+Leaving it open results in stale browser windows persisting alongside the test runner browser.
+
+```
+playwright_close → closes the MCP browser session
+```
+
+> ⚠️ This must be done before moving to Step 6 (Build Page Object) or running any tests.
+
+### Step 6: Build Page Object
 
 Create/update Page Object using only verified locators.
 
@@ -96,6 +107,14 @@ page.locator('[data-value="X"]')       // Salesforce data attribute
 ### Step 4: Fix & Re-run
 
 Update Page Object → Update Object Repository → Re-run test.
+
+### Step 5: Close the MCP Browser
+
+After healing is confirmed and the test passes, always close the MCP browser:
+
+```
+playwright_close → closes the MCP browser session
+```
 
 ---
 

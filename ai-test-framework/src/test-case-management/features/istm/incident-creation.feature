@@ -1,96 +1,64 @@
-# Jira: KD-7
-# Requirement: REQ-0002
-# Zephyr Test Cases: KD-T23, KD-T24, KD-T25, KD-T26, KD-T27, KD-T28, KD-T29
+# Azure DevOps Work Item: 58
+# Test Cases: TC-63, TC-64, TC-65, TC-66
+# Requirement: Successful Incident Creation with All Mandatory Fields
 
-@istm @incident
-Feature: Incident Creation
-  As an end user
-  I want to create a new incident through the Incident module
-  So that I can report an issue and confirm it is saved successfully
+@smoke @incident
+Feature: Incident Creation with Mandatory Fields
+  As a Service Desk User
+  I want to create an incident by providing all mandatory details
+  So that the incident is successfully logged in the system and assigned a unique incident number for tracking
 
   Background:
-    Given the application is accessible
-    And I am logged into the application
+    Given the user is logged in to the ITSM portal as a Service Desk User
 
-  @smoke @p0
-  Scenario: Successful incident creation with all mandatory fields
-    Given I click on the "Incident" Menu
-    And I click on "Create Incident" button
-    And I fill in "Requested For" with a valid user
-    And I select "Urgency" from the dropdown
-    And I select "Category" from the dropdown
-    And I select "Sub Category" from the dropdown
-    And I enter "Brief Description" with "Test incident for validation"
-    And I enter "Detailed Description" with "This is a test incident created to verify the creation workflow"
-    And I click the "Submit" button
-    Then I should see a success confirmation message
-    And an Incident Number should be generated
+  @smoke @Incident1
+  Scenario: Verify successful incident creation with all mandatory fields
+    Given the user navigates to the Incident menu
+    When the user selects Create Incident
+    And the user enters a valid value in the Requested For field
+    And the user selects a valid Urgency value
+    And the user selects a valid Category value
+    And the user selects a valid Sub Category value
+    And the user enters "Test incident for validation" as the Brief Description
+    And the user enters "This is a test incident created to verify the creation workflow" as the Detailed Description
+    And the user clicks the Submit button
+    Then the system should display a success confirmation message
+    And a unique Incident Number should be generated and displayed
     And no application errors should be displayed
-
-  @e2e @p0
-  Scenario: Verify created incident is visible in Incident list
-    Given I have created an incident with all mandatory fields
-    And I have captured the generated Incident ID
-    When I navigate to the Incident list
-    And I search for the Incident ID
-    Then the incident should appear in the search results
-    And the incident details should match the submitted information
-
 
   @regression @p1
-  Scenario: Mandatory field validation - submit with empty fields
-    Given I click on the "Incident" Menu
-    And I click on "Create Incident" button
-    Given I click on "Create Incident"
-    When I leave all mandatory fields empty
-    And I click the "Submit" button
-    Then I should see validation errors for mandatory fields
+  Scenario: Verify mandatory field validation on incident creation form
+    Given the user navigates to the Create Incident form
+    When the user leaves all mandatory fields empty and clicks Submit
+    Then validation error messages should be displayed for each mandatory field
     And the incident should not be created
-    And no application errors should be displayed
+    When the user fills in only the Requested For field and clicks Submit
+    Then validation errors should still appear for the remaining empty mandatory fields
+    When the user fills in all remaining mandatory fields and clicks Submit
+    Then the incident should be created successfully with a unique Incident Number
 
-  @regression @p2
-  Scenario Outline: Individual mandatory field validation
-    Given I click on "Create Incident"
-    And I fill in all mandatory fields with valid data
-    When I clear the "<field>" field
-    And I click the "Submit" button
-    Then I should see a validation error for "<field>"
+  @regression @p1
+  Scenario: Verify Category and Sub Category dependent field behavior
+    Given the user navigates to the Create Incident form
+    When the user selects a Category value from the Category combobox
+    Then the Sub Category field should become available with options relevant to the selected Category
+    When the user selects a different Category value
+    Then the Sub Category options should update to reflect the newly selected Category
+    When the user selects a Sub Category value
+    Then the Sub Category field should be populated correctly
 
-    Examples:
-      | field               |
-      | Requested By        |
-      | Requested For       |
-      | Urgency             |
-      | Category            |
-      | Sub Category        |
-      | Brief Description   |
-      | Detailed Description|
-
-  @regression @p3
-  Scenario: Category and Sub Category dependency
-    Given I click on "Create Incident"
-    When I select "Category" as "Hardware"
-    Then the "Sub Category" dropdown should show options related to "Hardware"
-    When I change "Category" to "Software"
-    Then the "Sub Category" dropdown should update to show options related to "Software"
-
-  @regression @p4
-  Scenario: Incident creation with optional attachment
-    Given I click on "Create Incident"
-    When I fill in all mandatory fields with valid data
-    And I upload an attachment file
-    And I click the "Submit" button
-    Then I should see a success confirmation message
-    And an Incident Number should be generated
-    When I open the created incident from the Incident list
-    Then the attachment should be visible in the incident details
-
-  @smoke @p5
-  Scenario: No application errors during incident creation workflow
-    Given I click on "Create Incident"
-    When I interact with all form fields
-    And I fill in all mandatory fields with valid data
-    And I click the "Submit" button
-    Then no JavaScript console errors should be present
-    And no application error pages should be displayed
-    And the workflow should complete without unexpected behavior
+  @e2e @p0
+  Scenario: E2E full incident creation to confirmation journey
+    Given the user is on the ITSM portal dashboard
+    When the user clicks on the Incident menu in the navigation
+    And the user selects Create Incident
+    And the user fills in the Requested For field with a valid user
+    And the user selects Urgency "3 - Low"
+    And the user selects Category "Network & Connectivity"
+    And the user selects Sub Category "VPN"
+    And the user enters Brief Description "Test incident for validation"
+    And the user enters Detailed Description "This is a test incident created to verify the creation workflow"
+    And the user clicks the Submit button
+    Then a success confirmation message should be displayed
+    And a unique Incident Number matching the pattern "INC-" should be shown on screen
+    And no application errors should be present

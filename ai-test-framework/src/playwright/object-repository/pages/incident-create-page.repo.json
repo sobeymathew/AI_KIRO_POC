@@ -1,132 +1,75 @@
 {
   "page": "incident-create",
-  "url": "https://milestoneitsm--fullcopy.sandbox.my.site.com/itsm/s/incident/create",
-  "title": "Create Incident",
-  "discoveredAt": "2026-08-06T09:30:00.000Z",
-  "lastVerified": "2026-08-06T09:30:00.000Z",
-  "status": "TEMPLATE - Needs live verification",
-  "notes": "Locators based on Salesforce Lightning Web Component patterns. Run incident-page-extractor.ts with valid credentials to verify and update.",
-  "elementCount": 12,
+  "url": "/itsm/s/Incident-Form",
+  "verifiedAt": "2026-12-07",
+  "verifiedBy": "playwright-mcp-healer",
   "elements": {
-    "requestedByLookup": {
-      "name": "requestedByLookup",
-      "locator": "lightning-lookup[data-field='RequestedBy'], lightning-grouped-combobox[label='Requested By']",
-      "playwrightLocator": "page.getByLabel('Requested By')",
-      "type": "lookup",
-      "strategy": "label",
-      "description": "Requested By - user lookup field",
-      "tagName": "lightning-lookup",
-      "verified": false
+    "incidentNavLink": {
+      "locator": "a[href='/itsm/s/My-Incidents']",
+      "type": "link",
+      "interaction": "click",
+      "verified": true
     },
-    "requestedForLookup": {
-      "name": "requestedForLookup",
-      "locator": "lightning-lookup[data-field='RequestedFor'], lightning-grouped-combobox[label='Requested For']",
-      "playwrightLocator": "page.getByLabel('Requested For')",
-      "type": "lookup",
-      "strategy": "label",
-      "description": "Requested For - user lookup field",
-      "tagName": "lightning-lookup",
-      "verified": false
+    "createIncidentLink": {
+      "locator": "a:has-text('Create Incident')",
+      "type": "link",
+      "interaction": "click",
+      "verified": true
     },
-    "urgencyDropdown": {
-      "name": "urgencyDropdown",
-      "locator": "lightning-combobox[data-field='Urgency'], lightning-combobox[label='Urgency']",
-      "playwrightLocator": "page.getByLabel('Urgency')",
-      "type": "dropdown",
-      "strategy": "label",
-      "description": "Urgency dropdown selector",
-      "tagName": "lightning-combobox",
-      "verified": false
+    "requestedFor": {
+      "locator": "[aria-label='Requested For']",
+      "type": "combobox",
+      "interaction": "fill",
+      "notes": "Lookup field — auto-populated with logged-in user. Fill to search for another user.",
+      "verified": true
     },
-    "categoryDropdown": {
-      "name": "categoryDropdown",
-      "locator": "lightning-combobox[data-field='Category'], lightning-combobox[label='Category']",
-      "playwrightLocator": "page.getByLabel('Category')",
-      "type": "dropdown",
-      "strategy": "label",
-      "description": "Category dropdown selector",
-      "tagName": "lightning-combobox",
-      "verified": false
+    "urgency": {
+      "locator": "select[name='Urgency']",
+      "type": "native-select",
+      "interaction": "selectOption",
+      "options": ["High - Productivity Stopped", "Medium - Productivity Impacted", "Low \u2013 Productivity not impacted"],
+      "verified": true
     },
-    "subCategoryDropdown": {
-      "name": "subCategoryDropdown",
-      "locator": "lightning-combobox[data-field='SubCategory'], lightning-combobox[label='Sub Category']",
-      "playwrightLocator": "page.getByLabel('Sub Category')",
-      "type": "dropdown",
-      "strategy": "label",
-      "description": "Sub Category dropdown (dependent on Category selection)",
-      "tagName": "lightning-combobox",
-      "verified": false
+    "categoryButton": {
+      "locator": "[aria-label='Category'].first()",
+      "type": "combobox",
+      "interaction": "click",
+      "notes": "Use .first() — button + listbox div both carry aria-label='Category'. Click to open, then click [data-value='...'] to select.",
+      "verified": true
     },
-    "briefDescriptionInput": {
-      "name": "briefDescriptionInput",
-      "locator": "lightning-input[data-field='BriefDescription'], lightning-input[label='Brief Description']",
-      "playwrightLocator": "page.getByLabel('Brief Description')",
-      "type": "text",
-      "strategy": "label",
-      "description": "Brief Description text input",
-      "tagName": "lightning-input",
-      "verified": false
+    "subCategoryButton": {
+      "locator": "[aria-label='Sub Category'].first()",
+      "type": "combobox",
+      "interaction": "click",
+      "notes": "Use .first() — strict mode violation if not narrowed. Options depend on selected Category.",
+      "verified": true
     },
-    "detailedDescriptionTextarea": {
-      "name": "detailedDescriptionTextarea",
-      "locator": "lightning-textarea[data-field='DetailedDescription'], lightning-textarea[label='Detailed Description']",
-      "playwrightLocator": "page.getByLabel('Detailed Description')",
+    "briefDescription": {
+      "locator": "input[name='Briefly_describe_your_issue_or_request']",
+      "type": "input",
+      "interaction": "fill",
+      "notes": "Min 20 characters required",
+      "verified": true
+    },
+    "detailedDescription": {
+      "locator": "textarea",
       "type": "textarea",
-      "strategy": "label",
-      "description": "Detailed Description text area / rich text",
-      "tagName": "lightning-textarea",
-      "verified": false
-    },
-    "attachmentUpload": {
-      "name": "attachmentUpload",
-      "locator": "lightning-file-upload, input[type='file']",
-      "playwrightLocator": "page.locator('lightning-file-upload')",
-      "type": "file-upload",
-      "strategy": "css",
-      "description": "Attachment file upload (optional field)",
-      "tagName": "lightning-file-upload",
-      "verified": false
+      "interaction": "fill",
+      "notes": "Min 20 characters required, max 1000",
+      "verified": true
     },
     "submitButton": {
-      "name": "submitButton",
-      "locator": "button:has-text('Submit'), lightning-button[label='Submit']",
-      "playwrightLocator": "page.getByRole('button', { name: 'Submit' })",
+      "locator": "button:has-text('Submit')",
       "type": "button",
-      "strategy": "role",
-      "description": "Submit button to create the incident",
-      "tagName": "button",
-      "verified": false
+      "interaction": "click",
+      "verified": true
     },
-    "successMessage": {
-      "name": "successMessage",
-      "locator": ".toastMessage, .slds-notify, [data-key='success']",
-      "playwrightLocator": "page.locator('.toastMessage')",
-      "type": "notification",
-      "strategy": "css",
-      "description": "Success toast/confirmation message after creation",
-      "tagName": "div",
-      "verified": false
-    },
-    "incidentNumberText": {
-      "name": "incidentNumberText",
-      "locator": ".incidentNumber, [data-field='IncidentNumber'], .slds-page-header__title",
-      "playwrightLocator": "page.locator('[data-field=\"IncidentNumber\"]')",
-      "type": "text-display",
-      "strategy": "css",
-      "description": "Generated Incident Number / Ticket ID",
-      "tagName": "span",
-      "verified": false
-    },
-    "incidentSearchInput": {
-      "name": "incidentSearchInput",
-      "locator": "input[placeholder*='Search'], lightning-input[label='Search']",
-      "playwrightLocator": "page.getByPlaceholder('Search')",
+    "incidentNumber": {
+      "locator": "/INC-\\d+/",
       "type": "text",
-      "strategy": "placeholder",
-      "description": "Search input on Incident list page",
-      "tagName": "input",
-      "verified": false
+      "interaction": "getByText regex",
+      "notes": "Generated after successful submission",
+      "verified": true
     }
   }
 }

@@ -8,6 +8,7 @@
     "test:sanity": "playwright test --grep @sanity",
     "test:regression": "playwright test --grep @regression",
     "test:e2e": "playwright test --grep @e2e",
+    "test:incident1": "playwright test --project=chromium --grep @Incident1",
     "test:headed": "playwright test --headed",
     "test:debug": "playwright test --debug",
     "report": "playwright show-report",

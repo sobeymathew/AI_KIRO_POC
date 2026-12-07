@@ -3,166 +3,165 @@ import { BasePage } from './base.page';
 
 /**
  * Page Object for the Incident Creation form.
- * Handles all interactions for creating a new incident in the ITSM module.
+ * Flow: Incident menu → Create Incident → Fill Form → Submit → Incident Number
  *
- * Flow: Home → Click "Incident" menu → Click "Create Incident" → Fill Form → Submit
- * Verified: 2026-08-10 via Playwright MCP healer
- * Repository: src/web-scraping/object-repository/pages/incident-create-page.repo.json
- * Jira: KD-7
+ * Azure DevOps Work Item: 58
+ * Test Cases: TC-63, TC-64, TC-65, TC-66
+ * Feature: src/test-case-management/features/istm/incident-creation.feature
+ * Object Repo: src/playwright/object-repository/pages/incident-create-page.repo.json
+ * Verified: 2026-12-07 via Playwright MCP healer (itsmcopy sandbox)
  */
 export class IncidentCreatePage extends BasePage {
   // --- Navigation (verified) ---
-  readonly incidentMenuLink: Locator;
-  readonly createIncidentButton: Locator;
+  readonly incidentNavLink: Locator;
+  readonly createIncidentLink: Locator;
 
-  // --- Form Fields (verified via Playwright MCP) ---
-  readonly requestedByLookup: Locator;
-  readonly requestedForLookup: Locator;
-  readonly urgencyDropdown: Locator;
-  readonly categoryDropdown: Locator;
-  readonly subCategoryDropdown: Locator;
-  readonly briefDescriptionInput: Locator;
-  readonly detailedDescriptionTextarea: Locator;
-  readonly attachmentUpload: Locator;
+  // --- Form Fields (verified) ---
+  readonly requestedFor: Locator;
+  readonly urgency: Locator;
+  readonly categoryButton: Locator;
+  readonly subCategoryButton: Locator;
+  readonly briefDescription: Locator;
+  readonly detailedDescription: Locator;
 
   // --- Buttons ---
   readonly submitButton: Locator;
-  readonly finishButton: Locator;
 
   // --- Feedback (verified) ---
-  readonly successMessageText: Locator;
   readonly incidentNumberText: Locator;
 
   constructor(page: Page) {
     super(page);
 
     // Navigation — verified locators
-    this.incidentMenuLink = page.locator('a[href="/itsm/s/My-Incidents"]');
-    this.createIncidentButton = page.locator('a[href="/itsm/s/Incident-Form"]');
+    this.incidentNavLink = page.locator("a[href='/itsm/s/My-Incidents']");
+    this.createIncidentLink = page.locator("a:has-text('Create Incident')");
 
-    // Form fields — all verified via Playwright MCP live inspection
-    this.requestedByLookup = page.locator('[aria-label="Requested By"]');
-    this.requestedForLookup = page.locator('[aria-label="Requested For"]');
-    this.urgencyDropdown = page.locator('select[name="Urgency"]');
-    this.categoryDropdown = page.locator('[aria-label="Category"]').first();
-    this.subCategoryDropdown = page.locator('[aria-label="Sub Category"]').first();
-    this.briefDescriptionInput = page.locator('input[name="Briefly_describe_your_issue_or_request"]');
-    this.detailedDescriptionTextarea = page.locator('textarea');
-    this.attachmentUpload = page.locator('input[type="file"]').first();
+    // Form fields — all verified via Playwright MCP healer (2026-12-07)
+    // Requested For is a lookup combobox — auto-populated with the logged-in user
+    this.requestedFor = page.locator('[aria-label="Requested For"]');
+    // Urgency is a native <select> dropdown
+    this.urgency = page.locator('select[name="Urgency"]');
+    // Category and Sub Category are Lightning comboboxes — click trigger button then [data-value]
+    // Use .first() to avoid strict mode violation (button + listbox div both have aria-label)
+    this.categoryButton = page.locator('[aria-label="Category"]').first();
+    this.subCategoryButton = page.locator('[aria-label="Sub Category"]').first();
+    // Description fields
+    this.briefDescription = page.locator('input[name="Briefly_describe_your_issue_or_request"]');
+    this.detailedDescription = page.locator('textarea');
 
-    // Buttons
+    // Submit button
     this.submitButton = page.locator('button:has-text("Submit")');
-    this.finishButton = page.locator('button:has-text("Finish"), a:has-text("Finish")');
 
-    // Success feedback — after submit, page shows "Incident Created" + INC number
-    this.successMessageText = page.getByText(/Incident Created/i);
-    this.incidentNumberText = page.getByText(/INC[-]?\d+/);
+    // Success feedback — generated Incident Number (e.g. INC-000001532)
+    this.incidentNumberText = page.getByText(/INC-\d+/);
   }
 
-  /** Navigate: Click Incident menu → Click Create Incident */
+  /**
+   * Navigate: Incident menu → Create Incident form
+   */
   async navigate(): Promise<void> {
-    this.logger.info('Clicking on Incident menu');
-    await this.incidentMenuLink.click();
+    this.logger.info('Waiting for Incident nav link to be visible');
+    // Salesforce LWC can take time to render the navigation after login
+    await this.incidentNavLink.waitFor({ state: 'visible', timeout: 30000 });
+
+    this.logger.info('Clicking Incident nav menu');
+    await this.incidentNavLink.click();
     await this.page.waitForLoadState('domcontentloaded', { timeout: 30000 });
     await this.page.waitForTimeout(2000);
 
-    this.logger.info('Clicking Create Incident button');
-    await this.createIncidentButton.waitFor({ state: 'visible', timeout: 15000 });
-    await this.createIncidentButton.click();
+    this.logger.info('Clicking Create Incident');
+    await this.createIncidentLink.waitFor({ state: 'visible', timeout: 15000 });
+    await this.createIncidentLink.click();
     await this.page.waitForLoadState('domcontentloaded', { timeout: 30000 });
     await this.page.waitForTimeout(3000);
   }
 
-  /** Select a value from the Urgency dropdown (native <select>) */
-  async selectUrgency(value: string): Promise<void> {
-    this.logger.info(`Selecting Urgency: ${value}`);
-    await this.urgencyDropdown.selectOption(value);
+  /**
+   * Select Urgency from the native dropdown
+   * @param urgency - e.g. 'Low – Productivity not impacted'
+   */
+  async selectUrgency(urgency: string): Promise<void> {
+    this.logger.info(`Selecting Urgency: ${urgency}`);
+    await this.urgency.selectOption({ label: urgency });
   }
 
-  /** Select a value from the Category combobox (custom Salesforce dropdown) */
-  async selectCategory(value: string): Promise<void> {
-    this.logger.info(`Selecting Category: ${value}`);
-    await this.categoryDropdown.click();
+  /**
+   * Select Category from the Lightning combobox
+   * @param category - e.g. 'Network & Connectivity'
+   */
+  async selectCategory(category: string): Promise<void> {
+    this.logger.info(`Selecting Category: ${category}`);
+    await this.categoryButton.click();
     await this.page.waitForTimeout(500);
-    await this.page.locator(`[data-value="${value}"]`).click();
+    await this.page.locator(`[data-value="${category}"]`).click();
+    await this.page.waitForTimeout(1000);
   }
 
-  /** Select a value from the Sub Category combobox (dependent on Category) */
-  async selectSubCategory(value: string): Promise<void> {
-    this.logger.info(`Selecting Sub Category: ${value}`);
-    await this.subCategoryDropdown.click();
+  /**
+   * Select Sub Category from the Lightning combobox.
+   * Must be called AFTER selectCategory.
+   * @param subCategory - e.g. 'VPN / ZTNA'
+   */
+  async selectSubCategory(subCategory: string): Promise<void> {
+    this.logger.info(`Selecting Sub Category: ${subCategory}`);
+    await this.subCategoryButton.click();
     await this.page.waitForTimeout(500);
-    await this.page.locator(`[data-value="${value}"]`).click();
+    await this.page.locator(`[data-value="${subCategory}"]`).click();
+    await this.page.waitForTimeout(500);
   }
 
-  /** Enter the Brief Description text */
-  async enterBriefDescription(text: string): Promise<void> {
-    this.logger.info('Entering Brief Description');
-    await this.briefDescriptionInput.fill(text);
+  /**
+   * Fill the Brief Description field (min 20 chars)
+   */
+  async fillBriefDescription(text: string): Promise<void> {
+    this.logger.info('Filling Brief Description');
+    await this.briefDescription.fill(text);
   }
 
-  /** Enter the Detailed Description text */
-  async enterDetailedDescription(text: string): Promise<void> {
-    this.logger.info('Entering Detailed Description');
-    await this.detailedDescriptionTextarea.fill(text);
+  /**
+   * Fill the Detailed Description textarea (min 20 chars, max 1000)
+   */
+  async fillDetailedDescription(text: string): Promise<void> {
+    this.logger.info('Filling Detailed Description');
+    await this.detailedDescription.fill(text);
   }
 
-  /** Click the Submit button */
+  /**
+   * Click the Submit button
+   */
   async submit(): Promise<void> {
-    this.logger.info('Submitting incident creation form');
+    this.logger.info('Submitting incident form');
     await this.submitButton.click();
   }
 
   /**
-   * Fill all mandatory fields and submit.
-   * Note: Requested By is auto-populated. Requested For is pre-filled with logged-in user.
+   * Fill all mandatory fields and submit the incident form
    */
-  async createIncident(data: IncidentFormData): Promise<void> {
-    this.logger.info('Creating incident with all mandatory fields');
-
-    // Wait for Requested By to be fully auto-populated by the system
-    await this.page.waitForTimeout(3000);
-
+  async submitIncident(data: IncidentFormData): Promise<void> {
+    this.logger.info('Submitting incident with all mandatory fields');
     await this.selectUrgency(data.urgency);
     await this.selectCategory(data.category);
     await this.selectSubCategory(data.subCategory);
-    await this.enterBriefDescription(data.briefDescription);
-    await this.enterDetailedDescription(data.detailedDescription);
-
-    // Wait briefly before submit to ensure form validation clears
-    await this.page.waitForTimeout(2000);
+    await this.fillBriefDescription(data.briefDescription);
+    await this.fillDetailedDescription(data.detailedDescription);
     await this.submit();
-
-    // Wait for the page to process the submission
-    await this.page.waitForTimeout(5000);
   }
 
-  /** Get the success message text */
-  async getSuccessMessageText(): Promise<string> {
-    await this.successMessageText.waitFor({ state: 'visible', timeout: 15000 });
-    return (await this.successMessageText.textContent()) ?? '';
-  }
-
-  /** Get the generated Incident Number (e.g., INC-000001168) */
+  /**
+   * Get the generated Incident Number (e.g. INC-000001532)
+   */
   async getIncidentNumber(): Promise<string> {
-    await this.incidentNumberText.waitFor({ state: 'visible', timeout: 15000 });
+    await this.incidentNumberText.waitFor({ state: 'visible', timeout: 20000 });
     return (await this.incidentNumberText.textContent()) ?? '';
-  }
-
-  /** Check if the success message is visible */
-  async isSuccessMessageVisible(): Promise<boolean> {
-    return await this.successMessageText.isVisible();
   }
 }
 
-/** Data interface for incident creation form */
+/** Incident form data interface */
 export interface IncidentFormData {
-  requestedBy: string;
-  requestedFor: string;
   urgency: string;
   category: string;
   subCategory: string;
   briefDescription: string;
   detailedDescription: string;
-  attachment?: string;
 }

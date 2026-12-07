@@ -13,6 +13,7 @@
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
+    "ignoreDeprecations": "6.0",
     "baseUrl": ".",
     "paths": {
       "@pages/*": ["src/playwright/pages/*"],
@@ -21,8 +22,7 @@
       "@utils/*": ["src/playwright/utils/*"],
       "@test-data/*": ["src/test-data/*"],
       "@config/*": ["src/config/*"],
-      "@reporting/*": ["src/reporting/*"],
-      "@web-scraping/*": ["src/web-scraping/*"]
+      "@reporting/*": ["src/reporting/*"]
     }
   },
   "include": ["src/**/*.ts"],
